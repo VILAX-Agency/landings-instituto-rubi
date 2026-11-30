@@ -38,6 +38,11 @@ const { title, description, canonical, robots = CAMPAIGN_ROBOTS, ogImage } = Ast
     <meta property="og:url" content={canonical} />
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="theme-color" content="#1b3a56" />
+    {/* Favicon generado desde src/assets/brand/Logo giphy2.PNG */}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body>
     <GoogleTagManager position="body" />
