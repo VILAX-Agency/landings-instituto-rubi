@@ -1,6 +1,6 @@
 {
   "tratamiento_slug": "otoplastia",
-  "estado": "pendiente_revision",
+  "estado": "aprobado",
   "fixture": false,
   "seo_title": "Otoplastia: corrige la forma de tus orejas | Instituto Rubí",
   "meta_description": "Otoplastia para corregir orejas prominentes o malformaciones con un resultado natural. Pide tu valoración gratuita con un cirujano plástico en Instituto Rubí.",
@@ -22,12 +22,12 @@
     { "tipo": "cta_final" }
   ],
   "notas_revision": [
-    "11/12/2026: maquetada con la plantilla común siguiendo el diseño de Figma Otoplastia_v1 (desktop 281:5162 / móvil 281:4906), que aún conserva los textos de lifting. Contenido de institutorubi.com/otoplastia.",
+    "11/12/2026: maquetada con la plantilla común siguiendo el diseño de Figma Otoplastia_v1 (desktop 281:5162 / móvil 281:4906); textos e imágenes del diseño actualizados a otoplastia. Contenido de institutorubi.com/otoplastia.",
     "seo_title, meta_description, H1 e intro propuestos por desarrollo: pendientes de aprobación SEO.",
     "Validación médica pendiente: técnica (incisión posterior y remodelado del cartílago), anestesia local o general, cirugía ambulatoria, edad mínima de 5 años y sin edad máxima, plazos de recuperación (vendaje la primera semana, vuelta al trabajo en unos días, banda elástica, un mes sin deportes de contacto, resultado final en varios meses) y respuestas de las FAQ (resumidas de la web actual). No se usan «las cicatrices no se apreciarán» ni «los resultados son inmediatos» de la web actual.",
     "Antes/después: las 6 comparativas «Comparación frente/lado/atrás» de la web actual (ya con fondo de marca). Los casos 1 y 2 parecen el mismo paciente; no se agrupan por paciente hasta confirmarlo. Confirmar consentimiento para anuncios. Se descartan las imágenes sobre fondo azul (repetidas).",
     "Imagen del hero (modelo, otoplastia.png) tomada de la web actual: confirmar licencia.",
     "Sin sección de testimonios: la web actual no tiene reseñas de otoplastia. Añadirla cuando el equipo aporte reseñas con permiso de uso.",
-    "Pendiente de marcar como aprobada por el responsable del proyecto."
+    "11/12/2026: marcada como aprobada para publicación por decisión del responsable del proyecto. Las revisiones anteriores siguen abiertas y deben cerrarse antes de lanzar campañas."
   ]
 }
