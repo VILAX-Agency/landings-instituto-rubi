@@ -1,0 +1,84 @@
+{
+  "nombre": "Otoplastia",
+  "interes_opciones": [
+    { "valor": "otoplastia", "label": "Otoplastia" },
+    { "valor": "otro", "label": "Aún no lo sé" }
+  ],
+  "secciones": {
+    "antes_despues": {
+      "eyebrow": "Antes y después",
+      "titulo": "Resultados reales, pacientes reales",
+      "intro": {
+        "desktop": "Pacientes operados de otoplastia en Instituto Rubí, en vista frontal, lateral y posterior.",
+        "movil": "Vistas frontal, lateral y posterior."
+      },
+      "cta_label": "Quiero valorar mi caso",
+      "casos": [
+        { "imagen": "../../assets/landings/otoplastia/casos/caso-1.jpg", "alt": "Paciente, vista frontal antes y después de una otoplastia", "titulo": "Otoplastia", "detalle": "Vista frontal" },
+        { "imagen": "../../assets/landings/otoplastia/casos/caso-2.jpg", "alt": "Paciente, vista lateral antes y después de una otoplastia", "titulo": "Otoplastia", "detalle": "Vista lateral" },
+        { "imagen": "../../assets/landings/otoplastia/casos/caso-3.jpg", "alt": "Paciente, vista frontal antes y después de una otoplastia", "titulo": "Otoplastia", "detalle": "Vista frontal" },
+        { "imagen": "../../assets/landings/otoplastia/casos/caso-4.jpg", "alt": "Paciente, vista frontal antes y después de una otoplastia", "titulo": "Otoplastia", "detalle": "Vista frontal" },
+        { "imagen": "../../assets/landings/otoplastia/casos/caso-5.jpg", "alt": "Paciente, vista posterior antes y después de una otoplastia", "titulo": "Otoplastia", "detalle": "Vista posterior" },
+        { "imagen": "../../assets/landings/otoplastia/casos/caso-6.jpg", "alt": "Paciente, vista posterior antes y después de una otoplastia", "titulo": "Otoplastia", "detalle": "Vista posterior" }
+      ],
+      "aviso": "Imágenes de pacientes reales cedidas con consentimiento. Los resultados pueden variar en cada persona."
+    },
+    "tecnica": {
+      "eyebrow": "La cirugía",
+      "titulo": "Cómo es tu otoplastia",
+      "intro": {
+        "desktop": "A través de una incisión en la parte posterior de la oreja, remodelamos el cartílago y ajustamos su posición para corregir orejas prominentes o malformaciones.",
+        "movil": "Remodelamos el cartílago para corregir la forma y la posición de la oreja."
+      },
+      "ventajas": [
+        { "icono": "ruler", "titulo": "Cartílago remodelado", "texto": "Corregimos la forma y la posición de la oreja." },
+        { "icono": "shield", "titulo": "Cicatriz discreta", "texto": "La incisión queda detrás de la oreja." },
+        { "icono": "clock", "titulo": "A casa el mismo día", "texto": "Normalmente, cirugía ambulatoria con anestesia local o general." },
+        { "icono": "heart", "titulo": "Desde los 5 años", "texto": "En niños con la oreja prácticamente desarrollada; en adultos, sin edad máxima." }
+      ]
+    },
+    "recuperacion": {
+      "eyebrow": "Tu recuperación",
+      "titulo": "Paso a paso, sin sorpresas",
+      "intro": {
+        "desktop": "Así son las semanas y los meses después de tu otoplastia.",
+        "movil": ""
+      },
+      "pasos": [
+        { "titulo": "Primera semana", "texto": "Llevas un vendaje alrededor de las orejas. Es normal notar hinchazón." },
+        { "titulo": "Pasados unos días", "texto": "La mayoría vuelve al trabajo; después, una banda elástica suave durante un tiempo." },
+        { "titulo": "Al menos un mes", "texto": "Evita los deportes de contacto y las actividades intensas." },
+        { "titulo": "Varios meses", "texto": "La inflamación desaparece y el resultado se asienta." }
+      ]
+    },
+    "faq": {
+      "eyebrow": "Preguntas frecuentes",
+      "titulo": "Resolvemos tus dudas",
+      "intro": "¿Tienes otra pregunta? Escríbenos y te responde el equipo médico.",
+      "cta_label": "Preguntar por WhatsApp",
+      "preguntas": [
+        { "pregunta": "¿Quién es buen candidato para una otoplastia?", "respuesta": "Personas con buena salud general que quieren corregir orejas prominentes o malformaciones congénitas, y niños a partir de los 5 años. No es adecuada si hay problemas médicos no controlados o expectativas poco realistas. Lo valoramos en consulta." },
+        { "pregunta": "¿A partir de qué edad se puede hacer?", "respuesta": "En niños, desde los 5 años, cuando la oreja ya está prácticamente desarrollada y si el niño está motivado. En adultos se puede hacer en cualquier momento si la salud es buena: no hay una edad máxima." },
+        { "pregunta": "¿Deja cicatrices una otoplastia?", "respuesta": "Sí, pero la incisión se hace detrás de la oreja, por lo que queda muy discreta. Podemos tratarla con parches cicatrizantes y láser CO₂." },
+        { "pregunta": "¿Tendré que quedarme ingresado?", "respuesta": "Normalmente no: es una cirugía ambulatoria y vuelves a casa el mismo día. Necesitarás que alguien te acompañe, porque no debes conducir durante la recuperación." },
+        { "pregunta": "¿Es dolorosa la otoplastia?", "respuesta": "Varía en cada persona. Lo habitual es notar molestias leves o moderadas, presión y sensibilidad, que se controlan con la medicación pautada por el equipo médico." },
+        { "pregunta": "¿Cuándo podré volver a mi vida cotidiana?", "respuesta": "La mayoría vuelve al trabajo unos días después. El vendaje se mantiene la primera semana y luego conviene llevar una banda elástica suave durante un tiempo. Evita los deportes de contacto y las actividades intensas durante al menos un mes." },
+        { "pregunta": "¿Los resultados son inmediatos?", "respuesta": "No del todo: al principio es normal notar hinchazón y algún moretón. Verás los primeros resultados en las primeras semanas, y el resultado final puede tardar varios meses." },
+        { "pregunta": "¿Cuánto cuesta una otoplastia?", "respuesta": "Depende de cada caso. Tras la valoración te entregamos un presupuesto cerrado, con financiación de hasta el 100%." }
+      ]
+    },
+    "equipo": {
+      "titulo": "Te opera un equipo de cirujanos plásticos"
+    },
+    "cta_final": {
+      "eyebrow": "Da el primer paso",
+      "titulo": "Armoniza tus orejas",
+      "intro": "Valoración gratuita, presencial o por videollamada. Sin compromiso.",
+      "puntos": [
+        "Consulta con cirujano plástico",
+        "Plan adaptado a ti",
+        "Presupuesto cerrado y financiación hasta el 100%"
+      ]
+    }
+  }
+}
