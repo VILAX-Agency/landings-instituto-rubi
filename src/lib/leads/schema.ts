@@ -54,12 +54,12 @@ export const leadInputSchema = z.object({
       return tel;
     }),
   email: z
-    .string()
+    .string({ message: 'Indica tu email.' })
     .trim()
+    .min(1, { message: 'Indica tu email.' })
     .max(254, { message: 'Revisa el email.' })
-    .optional()
-    .transform((v) => (v ? v.toLowerCase() : undefined))
-    .refine((v) => v === undefined || z.email().safeParse(v).success, { message: 'Revisa el email.' }),
+    .transform((v) => v.toLowerCase())
+    .refine((v) => z.email().safeParse(v).success, { message: 'Revisa el email.' }),
   ciudad: z
     .string({ message: 'Elige tu ciudad.' })
     .refine((v) => CIUDADES.has(v), { message: 'Elige tu ciudad.' }),
