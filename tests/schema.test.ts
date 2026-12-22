@@ -27,8 +27,11 @@ describe('leadInputSchema', () => {
     expect(r.consentimiento).toBe(true);
   });
 
-  it('email vacío = ausente', () => {
-    expect(leadInputSchema.parse(validInput({ email: '  ' })).email).toBeUndefined();
+  it.each(['', '   ', undefined])('email obligatorio: rechaza %j', (email) => {
+    const r = leadInputSchema.safeParse(validInput({ email }));
+    expect(r.success).toBe(false);
+    if (r.success) return;
+    expect(erroresPorCampo(r.error)).toEqual({ email: 'Indica tu email.' });
   });
 
   it('campos obligatorios ausentes devuelven errores por campo', () => {
