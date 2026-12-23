@@ -7,6 +7,7 @@ import {
   LEADS_EMAIL_FROM,
   LEADS_EMAIL_TO,
   RESEND_API_KEY,
+  RIVER_WEBHOOKS,
   SUPABASE_SECRET_KEY,
   SUPABASE_URL,
   TURNSTILE_SECRET_KEY,
@@ -14,9 +15,11 @@ import {
 import { createSupabaseStore } from './db';
 import { findTrustedLanding } from './landings';
 import { notifyLead, type ResendConfig } from './notify';
+import { parseRiverWebhooks, sendToRiver, webhookFor } from './river';
 import { verifyTurnstile } from './turnstile';
 import type { LeadDeps } from './handleLead';
 import type { RetryDeps } from './retry';
+import type { RiverSender } from './types';
 
 export const leadsEnabled = import.meta.env.PUBLIC_LEADS_ENABLED === 'true';
 
@@ -24,6 +27,24 @@ const resendConfig: ResendConfig | undefined =
   RESEND_API_KEY && LEADS_EMAIL_FROM && LEADS_EMAIL_TO
     ? { apiKey: RESEND_API_KEY, from: LEADS_EMAIL_FROM, to: LEADS_EMAIL_TO }
     : undefined;
+
+/** Una configuración errónea desactiva River (con aviso), nunca la captación de leads. */
+function createRiverSender(): RiverSender | undefined {
+  try {
+    const webhooks = parseRiverWebhooks(RIVER_WEBHOOKS);
+    return (
+      webhooks && {
+        handles: (landingId) => webhookFor(webhooks, landingId) !== undefined,
+        send: (row, landing) => sendToRiver(row, landing, webhookFor(webhooks, row.landing_id)),
+      }
+    );
+  } catch (err) {
+    console.error(`[lead] River desactivado: ${err instanceof Error ? err.message : 'error'}`);
+    return undefined;
+  }
+}
+
+const river = createRiverSender();
 
 /** Turnstile falla cerrado fuera de `astro dev`: sin clave secreta no se acepta ningún envío. */
 async function checkTurnstile(token: string | undefined): Promise<boolean> {
@@ -43,6 +64,7 @@ function baseDeps() {
     store: createSupabaseStore(SUPABASE_URL, SUPABASE_SECRET_KEY),
     notify: (n: Parameters<typeof notifyLead>[0]) => notifyLead(n, resendConfig),
     findLanding: findTrustedLanding,
+    river,
   };
 }
 

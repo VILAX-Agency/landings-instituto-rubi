@@ -36,6 +36,9 @@ export function fakeStore(overrides: Partial<LeadStore> = {}) {
     insertLead: vi.fn<LeadStore['insertLead']>(async () => 'created'),
     finishNotification: vi.fn<LeadStore['finishNotification']>(async () => {}),
     claimRetryable: vi.fn<LeadStore['claimRetryable']>(async () => []),
+    startRiver: vi.fn<LeadStore['startRiver']>(async () => {}),
+    finishRiver: vi.fn<LeadStore['finishRiver']>(async () => {}),
+    claimRetryableRiver: vi.fn<LeadStore['claimRetryableRiver']>(async () => []),
   };
   return { ...base, ...overrides } as typeof base;
 }
