@@ -118,6 +118,33 @@ describe('handleLead + River', () => {
     expect(store.finishNotification).toHaveBeenCalledWith(SID, { ok: true });
   });
 
+  it('en segundo plano: responde sin esperar a River, ya marcado como pendiente', async () => {
+    let responder!: (r: { ok: true }) => void;
+    const river = fakeRiver(() => new Promise((resolve) => (responder = resolve)));
+    const tasks: Promise<void>[] = [];
+    const deps = { ...fakeDeps({ river }), background: (t: Promise<void>) => void tasks.push(t) };
+
+    expect((await handleLead(validInput(), deps)).status).toBe(200);
+    expect(deps.store.startRiver).toHaveBeenCalledWith(SID);
+    expect(deps.store.finishRiver).not.toHaveBeenCalled();
+    expect(tasks).toHaveLength(1);
+
+    responder({ ok: true });
+    await tasks[0];
+    expect(deps.store.finishRiver).toHaveBeenCalledWith(SID, { ok: true });
+  });
+
+  it('la tarea en segundo plano nunca lanza', async () => {
+    const down = async () => Promise.reject(new Error('down'));
+    const tasks: Promise<void>[] = [];
+    const deps = {
+      ...fakeDeps({ store: fakeStore({ finishRiver: vi.fn(down) }), river: fakeRiver(down) }),
+      background: (t: Promise<void>) => void tasks.push(t),
+    };
+    await handleLead(validInput(), deps);
+    await expect(tasks[0]).resolves.toBeUndefined();
+  });
+
   it('no envía sin webhook ni en envíos repetidos', async () => {
     const sinWebhook = { ...fakeRiver(), handles: () => false };
     const a = fakeDeps({ river: sinWebhook });

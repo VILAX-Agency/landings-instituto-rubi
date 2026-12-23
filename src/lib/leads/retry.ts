@@ -77,8 +77,8 @@ export async function retryNotifications(deps: RetryDeps, maxRows = 20): Promise
   });
 }
 
-/** undefined = River no configurado. */
-export async function retryRiver(deps: RetryDeps, maxRows = 10): Promise<RetrySummary | undefined> {
+/** undefined = River no configurado. 8 filas × 30 s caben en maxDuration (astro.config.mjs). */
+export async function retryRiver(deps: RetryDeps, maxRows = 8): Promise<RetrySummary | undefined> {
   const { river } = deps;
   if (!river) return undefined;
   return retryRows(deps, {

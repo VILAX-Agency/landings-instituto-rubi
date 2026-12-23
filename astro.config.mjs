@@ -13,7 +13,8 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory' },
   output: 'static',
-  adapter: vercel(),
+  // Margen para el cron de reintentos y el envío a River en segundo plano.
+  adapter: vercel({ maxDuration: 300 }),
   env: {
     // Secretos solo de servidor: Astro impide importarlos desde código de cliente.
     // Son opcionales para que el build funcione sin ellos; el endpoint los exige en ejecución.

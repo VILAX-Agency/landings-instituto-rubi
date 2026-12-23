@@ -22,13 +22,14 @@ export const GET: APIRoute = async ({ request }) => {
   if (!deps) return json(503, { ok: false, error: 'unavailable' });
 
   try {
-    const email = await retryNotifications(deps);
-    // Un fallo de River no debe afectar a los emails.
-    const river = await retryRiver(deps).catch((err: unknown) => {
-      console.error(`[lead] cron de River: ${err instanceof Error ? err.message : 'error'}`);
-      return { error: 'unavailable' };
-    });
-    return json(200, { ok: true, ...email, ...(river ? { river } : {}) });
+    // En paralelo e independientes: un fallo en un canal no corta el otro.
+    const [email, river] = await Promise.allSettled([retryNotifications(deps), retryRiver(deps)]);
+    if (river.status === 'rejected') {
+      console.error(`[lead] cron de River: ${river.reason instanceof Error ? river.reason.message : 'error'}`);
+    }
+    if (email.status === 'rejected') throw email.reason;
+    const riverSummary = river.status === 'fulfilled' ? river.value : { error: 'unavailable' };
+    return json(200, { ok: true, ...email.value, ...(riverSummary ? { river: riverSummary } : {}) });
   } catch (err) {
     console.error(`[lead] cron de reintentos: ${err instanceof Error ? err.message : 'error'}`);
     return json(503, { ok: false, error: 'unavailable' });

@@ -18,6 +18,8 @@ export interface LeadDeps {
   verifyTurnstile(token: string | undefined): Promise<boolean>;
   findLanding(landingId: string): Promise<TrustedLanding | undefined>;
   river?: RiverSender;
+  /** Mantiene viva la función hasta que termine la tarea, sin retrasar la respuesta. Sin él, se espera. */
+  background?: (task: Promise<void>) => void;
   now?: () => Date;
   log?: Pick<Console, 'info' | 'warn' | 'error'>;
 }
@@ -165,6 +167,7 @@ export async function handleLead(raw: unknown, deps: LeadDeps): Promise<LeadResu
   }
 
   // 6. Email y River en paralelo e independientes: un fallo no invalida el lead guardado.
+  // La respuesta espera al email, pero no a River (puede tardar bastantes segundos).
   await Promise.all([notifyByEmail(row, landing, deps, log), sendRiver(row, landing, deps, log)]);
   return OK;
 }
@@ -195,16 +198,32 @@ async function sendRiver(row: LeadRow, landing: TrustedLanding, deps: LeadDeps, 
   const id = row.submission_id;
   const motivo = (err: unknown) => (err instanceof Error ? err.message : 'error');
 
-  // Marcar antes de enviar: si la función se corta, el cron lo recupera.
+  // Marcar antes de responder: si la función se corta, el cron lo recupera.
   try {
     await deps.store.startRiver(id);
   } catch (err) {
     log.error(`[lead] River: no se pudo marcar como pendiente (${id}): ${motivo(err)}`);
   }
 
+  const task = deliverToRiver(row, landing, deps.river, deps, log);
+  if (deps.background) deps.background(task);
+  else await task;
+}
+
+/** Nunca lanza: puede ejecutarse en segundo plano. */
+async function deliverToRiver(
+  row: LeadRow,
+  landing: TrustedLanding,
+  river: RiverSender,
+  deps: LeadDeps,
+  log: Log,
+): Promise<void> {
+  const id = row.submission_id;
+  const motivo = (err: unknown) => (err instanceof Error ? err.message : 'error');
+
   let result: NotifyResult;
   try {
-    result = await deps.river.send(row, landing);
+    result = await river.send(row, landing);
   } catch (err) {
     result = { ok: false, error: motivo(err) };
   }
