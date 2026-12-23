@@ -122,6 +122,8 @@ Un webhook de River por landing. `RIVER_WEBHOOKS` es un JSON en una sola línea,
 - Se envían nombre, teléfono, email, tratamiento y un `message` con ciudad, interés, landing y campaña (UTM).
   No se envían `assigned_location` (faltan los nombres de sede de River), los consentimientos ni las UTM como
   campos propios (River aún no las admite en producción).
+- El envío se hace en segundo plano (`waitUntil`) con 30 s de margen: el visitante no espera a River.
+  Un `TimeoutError` no implica que el lead no haya entrado; el reintento usa el mismo `submission_id`.
 - Los fallos se reintentan cada hora, hasta 5 intentos (`river_status`, `river_error` en `public.leads`).
   `409 merge_required` cuenta como enviado: hay que revisar el posible duplicado en River.
 - Los leads anteriores a la activación no se envían (`river_status` es `NULL`).

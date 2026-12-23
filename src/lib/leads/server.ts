@@ -12,6 +12,7 @@ import {
   SUPABASE_URL,
   TURNSTILE_SECRET_KEY,
 } from 'astro:env/server';
+import { waitUntil } from '@vercel/functions';
 import { createSupabaseStore } from './db';
 import { findTrustedLanding } from './landings';
 import { notifyLead, type ResendConfig } from './notify';
@@ -71,7 +72,7 @@ function baseDeps() {
 /** undefined = falta configuración de Supabase (el endpoint responde 503). */
 export function getLeadDeps(): LeadDeps | undefined {
   const base = baseDeps();
-  return base && { ...base, verifyTurnstile: checkTurnstile };
+  return base && { ...base, verifyTurnstile: checkTurnstile, background: (task) => waitUntil(task) };
 }
 
 export function getRetryDeps(): RetryDeps | undefined {

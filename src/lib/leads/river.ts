@@ -14,7 +14,8 @@ import { ciudadesFormulario } from '../../components/forms/formConfig';
 import type { LeadRow, NotifyResult, TrustedLanding } from './types';
 
 export const RIVER_GENERAL = 'general';
-const TIMEOUT_MS = 8000;
+/** River puede tardar más de 8 s en confirmar un lead que sí ha recibido. */
+const TIMEOUT_MS = 30_000;
 
 const webhooksSchema = z.record(
   z.string().min(1),
