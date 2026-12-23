@@ -1,6 +1,6 @@
 /**
  * Cliente mínimo de Supabase (API REST/PostgREST) con la clave secreta.
- * Solo servidor. Sin SDK: tres operaciones.
+ * Solo servidor. Sin SDK.
  */
 import type { LeadRow, LeadStore, NotifyResult } from './types';
 
@@ -44,6 +44,14 @@ export function createSupabaseStore(
     return res;
   }
 
+  async function patchLead(submissionId: string, body: Record<string, unknown>): Promise<void> {
+    await call(`/leads?submission_id=eq.${encodeURIComponent(submissionId)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+      prefer: 'return=minimal',
+    });
+  }
+
   return {
     async insertLead(row: LeadRow) {
       const res = await call('/leads?on_conflict=submission_id&select=submission_id', {
@@ -68,15 +76,36 @@ export function createSupabaseStore(
             notification_error: result.error.slice(0, 500),
             notification_claimed_at: null,
           };
-      await call(`/leads?submission_id=eq.${encodeURIComponent(submissionId)}`, {
-        method: 'PATCH',
-        body: JSON.stringify(body),
-        prefer: 'return=minimal',
-      });
+      await patchLead(submissionId, body);
     },
 
     async claimRetryable(maxRows: number) {
       const res = await call('/rpc/claim_retryable_notifications', {
+        method: 'POST',
+        body: JSON.stringify({ max_rows: maxRows }),
+      });
+      return (await res.json()) as LeadRow[];
+    },
+
+    async startRiver(submissionId: string) {
+      await patchLead(submissionId, {
+        river_status: 'pending',
+        river_attempts: 1,
+        river_claimed_at: new Date().toISOString(),
+      });
+    },
+
+    async finishRiver(submissionId: string, result: NotifyResult) {
+      await patchLead(
+        submissionId,
+        result.ok
+          ? { river_status: 'sent', river_sent_at: new Date().toISOString(), river_error: null, river_claimed_at: null }
+          : { river_status: 'failed', river_error: result.error.slice(0, 500), river_claimed_at: null },
+      );
+    },
+
+    async claimRetryableRiver(maxRows: number) {
+      const res = await call('/rpc/claim_retryable_river', {
         method: 'POST',
         body: JSON.stringify({ max_rows: maxRows }),
       });

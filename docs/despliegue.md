@@ -15,7 +15,8 @@ Anuncio → https://tratamiento.institutorubi.com/{tratamiento}/{localidad}/   (
              ▼
           POST /api/lead/  (función Vercel, fra1)
              ├─ INSERT en Supabase (public.leads, UE)   ← fuente de verdad
-             └─ email por Resend → buzón de leads
+             ├─ email por Resend → buzón de leads
+             └─ webhook de River (CRM), si la landing tiene uno
           GET /api/cron/notificaciones/  (Vercel Cron, cada hora)
              └─ reintenta notificaciones pendientes/fallidas (reclamación atómica)
 ```
@@ -99,11 +100,31 @@ Hacerlo también ante cualquier sospecha de filtración o cuando alguien con acc
 | `SUPABASE_URL` / `SUPABASE_SECRET_KEY` | proyecto de **producción** | proyecto de **desarrollo** |
 | `RESEND_API_KEY` / `LEADS_EMAIL_FROM` | reales | reales o vacías* |
 | `LEADS_EMAIL_TO` | buzón de leads | buzón de pruebas |
+| `RIVER_WEBHOOKS` | JSON con los webhooks reales (ver «River») | vacío o webhooks de Staging |
 | `CRON_SECRET` | cadena aleatoria (≥ 32 caracteres) | — |
 
 \* Sin Resend configurado, los leads se guardan con notificación `failed` (útil para probar en Preview).
 
 Las claves de producción **solo** deben existir en el entorno Production.
+
+### River (CRM)
+
+Un webhook de River por landing. `RIVER_WEBHOOKS` es un JSON en una sola línea, marcado como *Sensitive*:
+
+```json
+{"aumento-pecho-aba":{"url":"https://…/custom-webhooks/<id>","secret":"…"},"general":{"url":"…","secret":"…"}}
+```
+
+- La clave es el `landing_id`. `general` es opcional y recibe las landings sin webhook propio; si no existe,
+  esos leads no se envían a River (siguen llegando por email).
+- **Orden de activación:** 1) aplicar `supabase/migrations/0002_river.sql`; 2) definir la variable; 3) desplegar.
+- Alta de una landing: crear su webhook en River, añadirlo al JSON y volver a desplegar.
+- Se envían nombre, teléfono, email, tratamiento y un `message` con ciudad, interés, landing y campaña (UTM).
+  No se envían `assigned_location` (faltan los nombres de sede de River), los consentimientos ni las UTM como
+  campos propios (River aún no las admite en producción).
+- Los fallos se reintentan cada hora, hasta 5 intentos (`river_status`, `river_error` en `public.leads`).
+  `409 merge_required` cuenta como enviado: hay que revisar el posible duplicado en River.
+- Los leads anteriores a la activación no se envían (`river_status` es `NULL`).
 
 ### Cron de reintentos
 

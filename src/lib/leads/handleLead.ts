@@ -2,13 +2,13 @@
  * Lógica del endpoint POST /api/lead/ (Fase 2), sin dependencias de Astro.
  *
  * Orden: tamaño/JSON → honeypot → Turnstile → validación → landing de confianza
- * → INSERT (idempotente por submission_id) → notificación → estado del envío.
+ * → INSERT (idempotente por submission_id) → email y CRM River → estado de cada envío.
  * Nunca responde éxito si el lead no se ha guardado. Los logs solo llevan el
  * submission_id, nunca datos personales.
  */
 import { ciudadesFormulario } from '../../components/forms/formConfig';
 import { erroresPorCampo, leadInputSchema, type CampoVisible } from './schema';
-import type { LeadNotification, LeadRow, LeadStore, NotifyResult, TrustedLanding } from './types';
+import type { LeadNotification, LeadRow, LeadStore, NotifyResult, RiverSender, TrustedLanding } from './types';
 
 export const MAX_BODY_BYTES = 8 * 1024;
 
@@ -17,6 +17,7 @@ export interface LeadDeps {
   notify(n: LeadNotification): Promise<NotifyResult>;
   verifyTurnstile(token: string | undefined): Promise<boolean>;
   findLanding(landingId: string): Promise<TrustedLanding | undefined>;
+  river?: RiverSender;
   now?: () => Date;
   log?: Pick<Console, 'info' | 'warn' | 'error'>;
 }
@@ -163,7 +164,14 @@ export async function handleLead(raw: unknown, deps: LeadDeps): Promise<LeadResu
     return OK;
   }
 
-  // 6. Notificación: un fallo no invalida el lead guardado.
+  // 6. Email y River en paralelo e independientes: un fallo no invalida el lead guardado.
+  await Promise.all([notifyByEmail(row, landing, deps, log), sendRiver(row, landing, deps, log)]);
+  return OK;
+}
+
+type Log = NonNullable<LeadDeps['log']>;
+
+async function notifyByEmail(row: LeadRow, landing: TrustedLanding, deps: LeadDeps, log: Log): Promise<void> {
   let result: NotifyResult;
   try {
     result = await deps.notify(buildNotification({ ...row, created_at: row.privacy_acknowledged_at }, landing));
@@ -180,5 +188,31 @@ export async function handleLead(raw: unknown, deps: LeadDeps): Promise<LeadResu
   }
 
   log.info(`[lead] guardado (${row.submission_id}), notificación ${result.ok ? 'enviada' : 'pendiente de reintento'}`);
-  return OK;
+}
+
+async function sendRiver(row: LeadRow, landing: TrustedLanding, deps: LeadDeps, log: Log): Promise<void> {
+  if (!deps.river?.handles(row.landing_id)) return;
+  const id = row.submission_id;
+  const motivo = (err: unknown) => (err instanceof Error ? err.message : 'error');
+
+  // Marcar antes de enviar: si la función se corta, el cron lo recupera.
+  try {
+    await deps.store.startRiver(id);
+  } catch (err) {
+    log.error(`[lead] River: no se pudo marcar como pendiente (${id}): ${motivo(err)}`);
+  }
+
+  let result: NotifyResult;
+  try {
+    result = await deps.river.send(row, landing);
+  } catch (err) {
+    result = { ok: false, error: motivo(err) };
+  }
+  if (!result.ok) log.warn(`[lead] River: envío fallido (${id}): ${result.error}`);
+
+  try {
+    await deps.store.finishRiver(id, result);
+  } catch (err) {
+    log.error(`[lead] River: no se pudo registrar el estado (${id}): ${motivo(err)}`);
+  }
 }

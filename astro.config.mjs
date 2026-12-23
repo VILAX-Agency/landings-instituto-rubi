@@ -25,6 +25,7 @@ export default defineConfig({
       LEADS_EMAIL_TO: secret(),
       TURNSTILE_SECRET_KEY: secret(),
       CRON_SECRET: secret(),
+      RIVER_WEBHOOKS: secret(),
     },
   },
 });
